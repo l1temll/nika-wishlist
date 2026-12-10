@@ -2,9 +2,9 @@
   --paper: #faf4f6;
   --paper-alt: #f2e6ea;
   --surface: #fffcfd;
-  --ink: #2a1b22;
-  --ink-soft: #644b55;
-  --ink-muted: #937782;
+  --ink: #a35239;
+  --ink-soft: #bc6d54;
+  --ink-muted: #cf8972;
   --line: #e3cfd6;
   --line-strong: #cfaeb9;
   --pink: #d45d84;
@@ -405,7 +405,7 @@ button {
   line-height: 1.02;
   letter-spacing: -0.025em;
   margin: 0 0 14px;
-  color: var(--ink);
+  color: #c86b4e;
 }
 
 .page-title em {

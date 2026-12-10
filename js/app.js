@@ -2,8 +2,8 @@ import {
   WishlistStore,
   getSavedGuestName,
   setSavedGuestName
-} from './storage.js?v=4';
-import { importMarketplaceCard } from './importer.js?v=4';
+} from './storage.js?v=5';
+import { importMarketplaceCard } from './importer.js?v=5';
 
 const PRESET_CATEGORIES = [
   'Одежда и обувь',
