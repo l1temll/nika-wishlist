@@ -92,18 +92,18 @@ export const DEFAULT_WISHLIST_STATE = {
       note: 'Мягкий, без жёсткой бахромы. Подойдёт молочный, экрю или светло-серый.',
       images: [
         makeProductSvg({
-          bg: '#F7E9EE',
-          accent: '#D45D84',
+          bg: '#E8EFF8',
+          accent: '#3F6594',
           title: 'Кашемировый шарф',
-          subtitle: 'Фото 1 · Нежный розовый',
+          subtitle: 'Фото 1 · Нежный голубой',
           angle: 'Ракурс 01 / 02',
           motif: 'scarf'
         }),
         makeProductSvg({
-          bg: '#EFE4E9',
-          accent: '#805970',
+          bg: '#DFE9F5',
+          accent: '#27466E',
           title: 'Кашемировый шарф',
-          subtitle: 'Фото 2 · Пыльная слива',
+          subtitle: 'Фото 2 · Зимний лёд',
           angle: 'Ракурс 02 / 02',
           motif: 'scarf'
         })
@@ -156,8 +156,8 @@ export const DEFAULT_WISHLIST_STATE = {
       note: 'Люблю тёплые древесно-пряные зимние ароматы без приторности.',
       images: [
         makeProductSvg({
-          bg: '#F6E8EC',
-          accent: '#C4446D',
+          bg: '#E8EFF8',
+          accent: '#3F6594',
           title: 'Зимний парфюм',
           subtitle: '50 мл · Флакон',
           angle: 'Ракурс 01 / 02',

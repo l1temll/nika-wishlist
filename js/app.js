@@ -2,8 +2,8 @@ import {
   WishlistStore,
   getSavedGuestName,
   setSavedGuestName
-} from './storage.js?v=5';
-import { importMarketplaceCard } from './importer.js?v=5';
+} from './storage.js?v=6';
+import { importMarketplaceCard } from './importer.js?v=6';
 
 const PRESET_CATEGORIES = [
   'Одежда и обувь',
@@ -118,6 +118,7 @@ const importStatusHint = document.getElementById('importStatusHint');
 const editItemId = document.getElementById('editItemId');
 const editTitle = document.getElementById('editTitle');
 const editPrice = document.getElementById('editPrice');
+const editPriceHint = document.getElementById('editPriceHint');
 const editBrand = document.getElementById('editBrand');
 const editCategory = document.getElementById('editCategory');
 const editPriority = document.getElementById('editPriority');
@@ -923,6 +924,10 @@ async function runMarketplaceImport() {
     if (result.category) editCategory.value = result.category;
     if (result.price !== null && result.price !== undefined) {
       editPrice.value = String(result.price);
+      editPriceHint.classList.add('hidden');
+    } else if (!editPrice.value) {
+      editPriceHint.classList.remove('hidden');
+      editPrice.focus();
     }
     if (result.url) editUrl.value = result.url;
     if (result.note && !editNote.value.trim()) editNote.value = result.note;
@@ -957,6 +962,7 @@ function openEditorModal(itemId = null) {
   const existing = itemId ? store.state.items.find((x) => x.id === itemId) : null;
   importUrlInput.value = '';
   setImportStatus('');
+  editPriceHint.classList.add('hidden');
 
   if (existing) {
     editorTitle.textContent = 'Редактировать карточку';
@@ -1208,7 +1214,7 @@ function initSnowCanvas() {
         if (f.x < -4) f.x = w + 4;
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(212, 93, 132, ${f.alpha * 0.65})`;
+        ctx.fillStyle = `rgba(177, 201, 232, ${f.alpha * 0.8})`;
         ctx.fill();
       }
     }
@@ -1219,6 +1225,11 @@ function initSnowCanvas() {
 
 // Boot
 (async function boot() {
+  if (window.innerWidth <= 820) {
+    curtainShell.classList.add('is-collapsed');
+    curtainToggle.setAttribute('aria-expanded', 'false');
+    curtainPanel.setAttribute('aria-hidden', 'true');
+  }
   initSnowCanvas();
   await store.init(() => renderAll());
   renderAll();

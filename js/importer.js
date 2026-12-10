@@ -70,23 +70,6 @@ async function fetchWbCard(nmId) {
   throw new Error('Не удалось найти карточку Wildberries по этому артикулу.');
 }
 
-async function fetchWbPriceFromHistory(baseUrl) {
-  try {
-    const res = await fetch(`${baseUrl}/info/price-history.json`);
-    if (!res.ok) return null;
-    const history = await res.json();
-    if (!Array.isArray(history) || !history.length) return null;
-    const last = history[history.length - 1];
-    const rub = last?.price?.RUB;
-    if (typeof rub === 'number' && rub > 0) {
-      return Math.round(rub / 100);
-    }
-  } catch {
-    // Ignore optional price history errors
-  }
-  return null;
-}
-
 function mapWbCategory(subjRoot, subjName) {
   const hay = `${subjRoot || ''} ${subjName || ''}`.toLowerCase();
   if (/одежд|обув|бель|трикотаж|плать|свитер|куртк|шарф|шапк/.test(hay)) return 'Одежда и обувь';
@@ -144,7 +127,6 @@ export async function importMarketplaceCard(rawInput) {
       images.push(`${base}/images/big/${i}.webp`);
     }
 
-    const price = await fetchWbPriceFromHistory(base);
     const canonicalUrl = /^https?:\/\//i.test(trimmed)
       ? trimmed
       : `https://www.wildberries.ru/catalog/${nmId}/detail.aspx`;
@@ -154,14 +136,11 @@ export async function importMarketplaceCard(rawInput) {
       title: data.imt_name || data.subj_name || `Товар WB #${nmId}`,
       brand: data.selling?.brand_name ? `${data.selling.brand_name} · WB` : 'Wildberries',
       category: mapWbCategory(data.subj_root_name, data.subj_name),
-      price,
+      price: null,
       url: canonicalUrl,
       note: data.nm_colors_names ? `Цвет: ${data.nm_colors_names}` : '',
       images,
-      message:
-        price !== null
-          ? `Загружено с Wildberries: название, бренд, ${images.length} фото и ориентировочная цена.`
-          : `Загружено с Wildberries: название, бренд и ${images.length} фото. Укажите актуальную цену в ₽.`
+      message: `Загружено с Wildberries: название, бренд и ${images.length} фото. WB блокирует автоматическую передачу цен сторонним сайтам — укажите цену без ВБ карты со скидкой вручную.`
     };
   }
 
