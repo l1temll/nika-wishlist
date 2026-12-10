@@ -125,6 +125,7 @@ export class WishlistStore {
 
   normalizeState(raw) {
     const base = cloneDefault();
+    const defaultCandle = base.items.find((x) => x.id === 'item-candle-06');
     const itemsRaw = Array.isArray(raw.items) ? raw.items : Object.values(raw.items || {});
     return {
       meta: {
@@ -133,21 +134,31 @@ export class WishlistStore {
       },
       items: itemsRaw
         .filter(Boolean)
-        .map((item) => ({
-          id: item.id || 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-          title: item.title || 'Без названия',
-          price: Number(item.price) || 0,
-          brand: item.brand || '',
-          category: item.category || 'Другое',
-          priority: item.priority || 'normal',
-          url: item.url || '',
-          note: item.note || '',
-          images: Array.isArray(item.images) && item.images.length ? item.images : [],
-          status: item.status || 'available',
-          bookedBy: item.bookedBy || '',
-          paidBy: item.paidBy || '',
-          createdAt: Number(item.createdAt) || Date.now()
-        }))
+        .map((item) => {
+          let imgs = Array.isArray(item.images) && item.images.length ? item.images : [];
+          if (
+            item.id === 'item-candle-06' &&
+            defaultCandle &&
+            imgs.some((u) => typeof u === 'string' && u.includes('Cedar%20%26%20Snow'))
+          ) {
+            imgs = defaultCandle.images;
+          }
+          return {
+            id: item.id || 'item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            title: item.title || 'Без названия',
+            price: Number(item.price) || 0,
+            brand: item.brand || '',
+            category: item.category || 'Другое',
+            priority: item.priority || 'normal',
+            url: item.url || '',
+            note: item.note || '',
+            images: imgs,
+            status: item.status || 'available',
+            bookedBy: item.bookedBy || '',
+            paidBy: item.paidBy || '',
+            createdAt: Number(item.createdAt) || Date.now()
+          };
+        })
     };
   }
 
