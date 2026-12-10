@@ -1,6 +1,5 @@
-// Опциональный конфиг для общей синхронизации на GitHub Pages.
-// Если вставить сюда URL вашей Firebase Realtime Database, все гости по основной ссылке
-// сразу будут видеть актуальный список Ники и статусы броней в реальном времени.
+// Конфигурация общей синхронизации Firebase Realtime Database для GitHub Pages.
+// Все гости по основной ссылке автоматически подключаются к общей базе в реальном времени.
 window.WISHLIST_CONFIG = {
-  firebaseUrl: ""
+  firebaseUrl: "https://nika-wishlist-default-rtdb.firebaseio.com"
 };
