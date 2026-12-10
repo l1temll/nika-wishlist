@@ -1,20 +1,21 @@
 :root {
-  --paper: #111824;
-  --paper-alt: #182233;
-  --surface: #172131;
-  --ink: #b1c9e8;
-  --ink-soft: #96b2d6;
-  --ink-muted: #7694ba;
-  --line: rgba(177, 201, 232, 0.2);
-  --line-strong: rgba(177, 201, 232, 0.38);
+  --paper: #ffffff;
+  --paper-alt: #f2f6fb;
+  --surface: #ffffff;
+  --ink: #1d2b3b;
+  --ink-soft: #526478;
+  --ink-muted: #7f91a6;
+  --line: #dce5f0;
+  --line-strong: #bfd0e4;
   --accent: #b1c9e8;
-  --accent-hover: #c9dcf4;
-  --accent-ink: #111824;
-  --accent-soft: rgba(177, 201, 232, 0.14);
-  --danger: #e49aa3;
-  --booked-bg: rgba(177, 201, 232, 0.16);
-  --paid-bg: #264a46;
-  --paid-ink: #cdebe6;
+  --accent-hover: #9bbbe4;
+  --accent-deep: #6b94c7;
+  --accent-ink: #1a293a;
+  --accent-soft: #eef4fb;
+  --danger: #b84b58;
+  --booked-bg: #eef4fb;
+  --paid-bg: #e5f1ee;
+  --paid-ink: #275349;
 
   --font-serif: ui-rounded, 'SF Pro Rounded', 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: ui-rounded, 'SF Pro Rounded', 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -93,7 +94,7 @@ button {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(17, 24, 36, 0.94);
+  background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
@@ -202,7 +203,8 @@ button {
 
 .chip:hover {
   border-color: var(--accent);
-  color: var(--accent-hover);
+  background: var(--accent-soft);
+  color: var(--ink);
 }
 
 .chip.is-active {
@@ -280,8 +282,9 @@ button {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--paper);
-  border: 2.5px solid var(--accent);
+  background: var(--accent);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1.5px var(--accent-deep);
   cursor: grab;
   transition: transform 0.12s ease, background-color 0.12s ease;
 }
@@ -289,7 +292,7 @@ button {
 .dual-range-input::-webkit-slider-thumb:hover,
 .dual-range-input::-webkit-slider-thumb:active {
   transform: scale(1.14);
-  background: var(--accent);
+  background: var(--accent-hover);
 }
 
 .dual-range-input::-moz-range-thumb {
@@ -297,8 +300,9 @@ button {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--paper);
-  border: 2.5px solid var(--accent);
+  background: var(--accent);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1.5px var(--accent-deep);
   cursor: grab;
 }
 
@@ -416,7 +420,7 @@ button {
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.16em;
-  color: var(--ink);
+  color: var(--accent-deep);
   font-weight: 700;
   margin-bottom: 10px;
 }
@@ -435,7 +439,7 @@ button {
 .page-title em {
   font-style: normal;
   font-weight: 800;
-  color: var(--accent-hover);
+  color: var(--accent-deep);
 }
 
 .editorial-lead {
@@ -467,7 +471,7 @@ button {
   font-size: 28px;
   font-weight: 800;
   line-height: 1;
-  color: var(--accent);
+  color: var(--accent-deep);
   font-variant-numeric: tabular-nums;
 }
 
@@ -613,7 +617,7 @@ button {
   flex: 1;
   height: 3px;
   border-radius: 2px;
-  background: rgba(17, 24, 36, 0.35);
+  background: rgba(255, 255, 255, 0.55);
   transition: background-color 0.15s ease;
 }
 
@@ -643,20 +647,19 @@ button {
 }
 
 .card-badge.is-high {
-  background: rgba(17, 24, 36, 0.86);
-  color: var(--ink);
-  border: 1px solid var(--line-strong);
+  background: rgba(29, 43, 59, 0.86);
+  color: #fff;
 }
 
 .card-badge.is-booked {
-  background: rgba(17, 24, 36, 0.9);
-  color: var(--ink);
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--accent-deep);
   border: 1px solid var(--accent);
 }
 
 .card-badge.is-paid {
-  background: rgba(38, 74, 70, 0.95);
-  color: var(--paid-ink);
+  background: rgba(39, 83, 73, 0.92);
+  color: #fff;
 }
 
 .card-admin-edit {
@@ -668,7 +671,7 @@ button {
   height: 30px;
   border-radius: 50%;
   border: 1px solid var(--line-strong);
-  background: rgba(17, 24, 36, 0.88);
+  background: rgba(255, 255, 255, 0.94);
   color: var(--ink);
   display: grid;
   place-items: center;
@@ -716,7 +719,7 @@ button {
 .product-cat {
   font-size: 11px;
   font-weight: 700;
-  color: var(--ink-soft);
+  color: var(--accent-deep);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -838,13 +841,13 @@ button {
 
 .btn-danger {
   background: transparent;
-  border-color: rgba(228, 154, 163, 0.45);
+  border-color: rgba(184, 75, 88, 0.4);
   color: var(--danger);
 }
 
 .btn-danger:hover {
   background: var(--danger);
-  color: var(--accent-ink);
+  color: #fff;
 }
 
 .btn-sm {
@@ -936,7 +939,7 @@ button {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(8, 12, 20, 0.72);
+  background: rgba(29, 43, 59, 0.42);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -1040,7 +1043,7 @@ button {
   height: 34px;
   border-radius: 50%;
   border: 1px solid var(--line-strong);
-  background: rgba(17, 24, 36, 0.85);
+  background: rgba(255, 255, 255, 0.92);
   color: var(--ink);
   font-size: 20px;
   line-height: 1;
@@ -1335,8 +1338,8 @@ button {
   position: absolute;
   left: 5px;
   top: 5px;
-  background: rgba(17, 24, 36, 0.88);
-  color: var(--ink);
+  background: var(--accent);
+  color: var(--accent-ink);
   font-size: 10px;
   font-weight: 700;
   padding: 2px 6px;
@@ -1346,7 +1349,7 @@ button {
 .editor-photo-controls {
   position: absolute;
   inset: auto 0 0 0;
-  background: rgba(17, 24, 36, 0.84);
+  background: rgba(29, 43, 59, 0.84);
   display: flex;
   justify-content: space-around;
   padding: 4px 2px;
@@ -1355,7 +1358,7 @@ button {
 .editor-photo-controls button {
   background: transparent;
   border: none;
-  color: var(--ink);
+  color: #fff;
   font-size: 12px;
   padding: 2px 5px;
 }
@@ -1459,7 +1462,7 @@ button {
   font-size: 13px;
   max-width: calc(100vw - 32px);
   text-align: center;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 24px rgba(29, 43, 59, 0.16);
 }
 
 /* ================================

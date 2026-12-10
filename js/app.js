@@ -2,8 +2,8 @@ import {
   WishlistStore,
   getSavedGuestName,
   setSavedGuestName
-} from './storage.js?v=6';
-import { importMarketplaceCard } from './importer.js?v=6';
+} from './storage.js?v=7';
+import { importMarketplaceCard } from './importer.js?v=7';
 
 const PRESET_CATEGORIES = [
   'Одежда и обувь',
@@ -1214,7 +1214,7 @@ function initSnowCanvas() {
         if (f.x < -4) f.x = w + 4;
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(177, 201, 232, ${f.alpha * 0.8})`;
+        ctx.fillStyle = `rgba(177, 201, 232, ${Math.min(0.9, f.alpha * 1.4)})`;
         ctx.fill();
       }
     }
