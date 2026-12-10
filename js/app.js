@@ -2,7 +2,7 @@ import {
   WishlistStore,
   getSavedGuestName,
   setSavedGuestName
-} from './storage.js';
+} from './storage.js?v=2';
 
 const PRESET_CATEGORIES = [
   'Одежда и обувь',

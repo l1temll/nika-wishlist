@@ -1,4 +1,4 @@
-import { DEFAULT_WISHLIST_STATE } from './default-data.js';
+import { DEFAULT_WISHLIST_STATE } from './default-data.js?v=2';
 
 const LOCAL_STATE_KEY = 'nika_wishlist_state_v1';
 const ADMIN_SECRET_KEY = 'nika_wishlist_admin_secret_v1';
