@@ -2,8 +2,8 @@ import {
   WishlistStore,
   getSavedGuestName,
   setSavedGuestName
-} from './storage.js?v=7';
-import { importMarketplaceCard } from './importer.js?v=7';
+} from './storage.js?v=8';
+import { importMarketplaceCard } from './importer.js?v=8';
 
 const PRESET_CATEGORIES = [
   'Одежда и обувь',
@@ -142,6 +142,10 @@ const submitAdminKeyBtn = document.getElementById('submitAdminKeyBtn');
 const adminSettingsBody = document.getElementById('adminSettingsBody');
 const settingTitleInput = document.getElementById('settingTitleInput');
 const settingSubtitleInput = document.getElementById('settingSubtitleInput');
+const colorPresets = document.getElementById('colorPresets');
+const accentColorPicker = document.getElementById('accentColorPicker');
+const accentHexInput = document.getElementById('accentHexInput');
+const resetColorBtn = document.getElementById('resetColorBtn');
 const saveGeneralSettingsBtn = document.getElementById('saveGeneralSettingsBtn');
 const modalSyncBadge = document.getElementById('modalSyncBadge');
 const firebaseUrlInput = document.getElementById('firebaseUrlInput');
@@ -154,6 +158,75 @@ const displayAdminSecret = document.getElementById('displayAdminSecret');
 
 const toastEl = document.getElementById('toast');
 let toastTimer = null;
+
+const DEFAULT_ACCENT = '#dec8b4';
+let snowRgb = '222, 200, 180';
+
+function hexToRgb(hex) {
+  const clean = hex.replace('#', '');
+  return [
+    parseInt(clean.slice(0, 2), 16),
+    parseInt(clean.slice(2, 4), 16),
+    parseInt(clean.slice(4, 6), 16)
+  ];
+}
+
+function rgbToHex(r, g, b) {
+  return (
+    '#' +
+    [r, g, b]
+      .map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0'))
+      .join('')
+  );
+}
+
+function mixRgb(rgb1, rgb2, weight2) {
+  const w1 = 1 - weight2;
+  return [
+    rgb1[0] * w1 + rgb2[0] * weight2,
+    rgb1[1] * w1 + rgb2[1] * weight2,
+    rgb1[2] * w1 + rgb2[2] * weight2
+  ];
+}
+
+function applyAccentTheme(rawHex) {
+  const valid = typeof rawHex === 'string' && /^#[0-9a-f]{6}$/i.test(rawHex.trim());
+  const hex = valid ? rawHex.trim().toLowerCase() : DEFAULT_ACCENT;
+  const rgb = hexToRgb(hex);
+  const lum = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
+
+  const hoverRgb = lum > 0.45 ? mixRgb(rgb, [0, 0, 0], 0.12) : mixRgb(rgb, [255, 255, 255], 0.14);
+  const deepRgb = lum > 0.28 ? mixRgb(rgb, [34, 24, 18], 0.46) : rgb;
+  const softRgb = mixRgb(rgb, [255, 255, 255], 0.84);
+  const lineRgb = mixRgb(rgb, [255, 255, 255], 0.72);
+  const lineStrongRgb = mixRgb(rgb, [255, 255, 255], 0.48);
+  const paperAltRgb = mixRgb(rgb, [255, 255, 255], 0.88);
+  const inkRgb = mixRgb(rgb, [24, 18, 14], 0.85);
+  const inkSoftRgb = mixRgb(rgb, [24, 18, 14], 0.65);
+  const inkMutedRgb = mixRgb(rgb, [24, 18, 14], 0.46);
+
+  const root = document.documentElement.style;
+  root.setProperty('--accent', hex);
+  root.setProperty('--accent-hover', rgbToHex(...hoverRgb));
+  root.setProperty('--accent-deep', rgbToHex(...deepRgb));
+  root.setProperty('--accent-ink', lum > 0.45 ? '#2b211b' : '#ffffff');
+  root.setProperty('--accent-soft', rgbToHex(...softRgb));
+  root.setProperty('--booked-bg', rgbToHex(...softRgb));
+  root.setProperty('--paper-alt', rgbToHex(...paperAltRgb));
+  root.setProperty('--line', rgbToHex(...lineRgb));
+  root.setProperty('--line-strong', rgbToHex(...lineStrongRgb));
+  root.setProperty('--ink', rgbToHex(...inkRgb));
+  root.setProperty('--ink-soft', rgbToHex(...inkSoftRgb));
+  root.setProperty('--ink-muted', rgbToHex(...inkMutedRgb));
+
+  snowRgb = `${rgb[0]}, ${rgb[1]}, ${rgb[2]}`;
+
+  if (accentColorPicker) accentColorPicker.value = hex;
+  if (accentHexInput) accentHexInput.value = hex.toUpperCase();
+  colorPresets?.querySelectorAll('.color-swatch').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.color?.toLowerCase() === hex);
+  });
+}
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -355,6 +428,7 @@ function updateFilterSummary() {
 }
 
 function renderRoleAndHeader() {
+  applyAccentTheme(store.state.meta.accentColor || DEFAULT_ACCENT);
   const isAdminEffective = store.effectiveIsAdmin;
   const items = store.state.items;
   const total = items.length;
@@ -1066,6 +1140,7 @@ function openSettingsModal() {
     adminSettingsBody.classList.remove('hidden');
     settingTitleInput.value = store.state.meta.title || '';
     settingSubtitleInput.value = store.state.meta.subtitle || '';
+    applyAccentTheme(store.state.meta.accentColor || DEFAULT_ACCENT);
     firebaseUrlInput.value = store.dbUrl || '';
     displayAdminSecret.textContent = store.adminSecret || '—';
     modalSyncBadge.textContent = store.dbUrl ? 'Подключена' : 'Не подключена';
@@ -1106,10 +1181,50 @@ submitAdminKeyBtn.addEventListener('click', async () => {
 saveGeneralSettingsBtn.addEventListener('click', async () => {
   await store.updateMeta({
     title: settingTitleInput.value,
-    subtitle: settingSubtitleInput.value
+    subtitle: settingSubtitleInput.value,
+    accentColor: accentColorPicker.value
   });
   renderAll();
-  showToast('Текст шапки сохранён');
+  showToast('Настройки оформления сохранены');
+});
+
+async function commitAccentColor(hex) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return;
+  applyAccentTheme(hex);
+  await store.updateMeta({ accentColor: hex });
+}
+
+colorPresets.addEventListener('click', (e) => {
+  const swatch = e.target.closest('[data-color]');
+  if (!swatch) return;
+  commitAccentColor(swatch.getAttribute('data-color'));
+  showToast('Цвет обновлён');
+});
+
+accentColorPicker.addEventListener('input', () => {
+  applyAccentTheme(accentColorPicker.value);
+});
+
+accentColorPicker.addEventListener('change', () => {
+  commitAccentColor(accentColorPicker.value);
+  showToast('Цвет сохранён');
+});
+
+accentHexInput.addEventListener('change', () => {
+  let val = accentHexInput.value.trim();
+  if (val && !val.startsWith('#')) val = '#' + val;
+  if (/^#[0-9a-f]{6}$/i.test(val)) {
+    commitAccentColor(val);
+    showToast('Цвет сохранён');
+  } else {
+    accentHexInput.value = (store.state.meta.accentColor || DEFAULT_ACCENT).toUpperCase();
+    showToast('Введите корректный HEX-код (например #DEC8B4)');
+  }
+});
+
+resetColorBtn.addEventListener('click', () => {
+  commitAccentColor(DEFAULT_ACCENT);
+  showToast('Восстановлен цвет по умолчанию');
 });
 
 saveFirebaseBtn.addEventListener('click', async () => {
@@ -1214,7 +1329,7 @@ function initSnowCanvas() {
         if (f.x < -4) f.x = w + 4;
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(177, 201, 232, ${Math.min(0.9, f.alpha * 1.4)})`;
+        ctx.fillStyle = `rgba(${snowRgb}, ${Math.min(0.92, f.alpha * 1.5)})`;
         ctx.fill();
       }
     }

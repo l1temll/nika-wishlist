@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
   <!-- Subtle analog paper grain & delicate frost motes -->
@@ -106,6 +106,9 @@
         <h1 class="page-title" id="wishlistTitle">Виш лист <em>ко дню рождения</em></h1>
         <p class="editorial-lead" id="wishlistSubtitle">
           Выбирайте подарок к празднику, бронируйте в один клик — так точно ничего не повторится. Когда подарок уже куплен или заказан, отметьте его оплаченным.
+        </p>
+        <p class="price-disclaimer">
+          Обратите внимание: цены указаны ориентировочно и могут быть неточными или меняться на маркетплейсах.
         </p>
       </div>
 
@@ -368,6 +371,23 @@
           <textarea id="settingSubtitleInput" rows="2" maxlength="220"></textarea>
         </label>
 
+        <div class="color-settings-box">
+          <span class="color-settings-label">Основной цвет кнопок и акцентов</span>
+          <div class="color-presets" id="colorPresets">
+            <button type="button" class="color-swatch" data-color="#dec8b4" title="Очень светлый коричневый" style="background:#dec8b4"></button>
+            <button type="button" class="color-swatch" data-color="#b1c9e8" title="Pantone 658 (голубой)" style="background:#b1c9e8"></button>
+            <button type="button" class="color-swatch" data-color="#e8bac8" title="Пыльный розовый" style="background:#e8bac8"></button>
+            <button type="button" class="color-swatch" data-color="#ebc5b0" title="Тёплый персик" style="background:#ebc5b0"></button>
+            <button type="button" class="color-swatch" data-color="#c2d6c8" title="Шалфейный" style="background:#c2d6c8"></button>
+            <button type="button" class="color-swatch" data-color="#cdc5e8" title="Лавандовый" style="background:#cdc5e8"></button>
+          </div>
+          <div class="color-custom-row">
+            <input type="color" id="accentColorPicker" value="#dec8b4" aria-label="Выбрать свой цвет" />
+            <input type="text" id="accentHexInput" value="#DEC8B4" maxlength="7" placeholder="#DEC8B4" aria-label="HEX код цвета" />
+            <button type="button" class="btn-outline btn-sm" id="resetColorBtn">Сбросить</button>
+          </div>
+        </div>
+
         <hr class="hairline-sep" />
 
         <div class="sync-box">
@@ -408,7 +428,7 @@
 
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/config.js?v=7"></script>
-  <script type="module" src="js/app.js?v=7"></script>
+  <script src="js/config.js?v=8"></script>
+  <script type="module" src="js/app.js?v=8"></script>
 </body>
 </html>

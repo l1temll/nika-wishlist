@@ -1,19 +1,19 @@
 :root {
   --paper: #ffffff;
-  --paper-alt: #f2f6fb;
+  --paper-alt: #f7f3ef;
   --surface: #ffffff;
-  --ink: #1d2b3b;
-  --ink-soft: #526478;
-  --ink-muted: #7f91a6;
-  --line: #dce5f0;
-  --line-strong: #bfd0e4;
-  --accent: #b1c9e8;
-  --accent-hover: #9bbbe4;
-  --accent-deep: #6b94c7;
-  --accent-ink: #1a293a;
-  --accent-soft: #eef4fb;
+  --ink: #2b211b;
+  --ink-soft: #635348;
+  --ink-muted: #8f7e72;
+  --line: #e6ddd4;
+  --line-strong: #cbbcb0;
+  --accent: #dec8b4;
+  --accent-hover: #cfb49b;
+  --accent-deep: #8c6a4e;
+  --accent-ink: #2b211b;
+  --accent-soft: #f7f1eb;
   --danger: #b84b58;
-  --booked-bg: #eef4fb;
+  --booked-bg: #f7f1eb;
   --paid-bg: #e5f1ee;
   --paid-ink: #275349;
 
@@ -449,6 +449,14 @@ button {
   font-weight: 600;
   line-height: 1.5;
   color: var(--ink-soft);
+}
+
+.price-disclaimer {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  line-height: 1.4;
 }
 
 .editorial-meta-col {
@@ -1439,6 +1447,71 @@ button {
   color: var(--ink-muted);
   margin: 0;
   word-break: break-all;
+}
+
+.color-settings-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.color-settings-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.color-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.color-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  padding: 0;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.color-swatch:hover {
+  transform: scale(1.08);
+}
+
+.color-swatch.is-active {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--ink);
+}
+
+.color-custom-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.color-custom-row input[type='color'] {
+  width: 38px;
+  height: 34px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  cursor: pointer;
+}
+
+.color-custom-row input[type='text'] {
+  width: 110px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ui);
+  background: var(--paper);
+  padding: 7px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--ink);
+  outline: none;
 }
 
 .form-error {

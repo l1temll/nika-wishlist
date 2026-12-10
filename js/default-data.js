@@ -76,6 +76,7 @@ export const DEFAULT_WISHLIST_STATE = {
     title: 'Виш лист <em>ко дню рождения</em>',
     subtitle:
       'Выбирайте подарок к празднику, бронируйте в один клик — так точно ничего не повторится. Когда подарок уже куплен или заказан, отметьте его оплаченным.',
+    accentColor: '#dec8b4',
     adminClaimed: false,
     adminSecretHash: '',
     updatedAt: Date.now()
@@ -92,18 +93,18 @@ export const DEFAULT_WISHLIST_STATE = {
       note: 'Мягкий, без жёсткой бахромы. Подойдёт молочный, экрю или светло-серый.',
       images: [
         makeProductSvg({
-          bg: '#E8EFF8',
-          accent: '#3F6594',
+          bg: '#F4EDE6',
+          accent: '#8C6A4E',
           title: 'Кашемировый шарф',
-          subtitle: 'Фото 1 · Нежный голубой',
+          subtitle: 'Фото 1 · Нежный латте',
           angle: 'Ракурс 01 / 02',
           motif: 'scarf'
         }),
         makeProductSvg({
-          bg: '#DFE9F5',
-          accent: '#27466E',
+          bg: '#EDE4DB',
+          accent: '#6E5038',
           title: 'Кашемировый шарф',
-          subtitle: 'Фото 2 · Зимний лёд',
+          subtitle: 'Фото 2 · Тёплый каштан',
           angle: 'Ракурс 02 / 02',
           motif: 'scarf'
         })
@@ -156,8 +157,8 @@ export const DEFAULT_WISHLIST_STATE = {
       note: 'Люблю тёплые древесно-пряные зимние ароматы без приторности.',
       images: [
         makeProductSvg({
-          bg: '#E8EFF8',
-          accent: '#3F6594',
+          bg: '#F5EFE9',
+          accent: '#8C6A4E',
           title: 'Зимний парфюм',
           subtitle: '50 мл · Флакон',
           angle: 'Ракурс 01 / 02',

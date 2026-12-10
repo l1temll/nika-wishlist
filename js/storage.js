@@ -1,4 +1,4 @@
-import { DEFAULT_WISHLIST_STATE } from './default-data.js?v=7';
+import { DEFAULT_WISHLIST_STATE } from './default-data.js?v=8';
 
 const LOCAL_STATE_KEY = 'nika_wishlist_state_v1';
 const ADMIN_SECRET_KEY = 'nika_wishlist_admin_secret_v1';
@@ -379,12 +379,15 @@ export class WishlistStore {
     if (this.onChange) this.onChange();
   }
 
-  async updateMeta({ title, subtitle }) {
+  async updateMeta({ title, subtitle, accentColor }) {
     if (typeof title === 'string' && title.trim()) {
       this.state.meta.title = title.trim();
     }
     if (typeof subtitle === 'string') {
       this.state.meta.subtitle = subtitle.trim();
+    }
+    if (typeof accentColor === 'string' && /^#[0-9a-f]{6}$/i.test(accentColor.trim())) {
+      this.state.meta.accentColor = accentColor.trim().toLowerCase();
     }
     this.state.meta.updatedAt = Date.now();
     this.saveLocalState();
