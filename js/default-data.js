@@ -1,4 +1,15 @@
+function escXml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 function makeProductSvg({ bg, accent, title, subtitle, angle, motif }) {
+  const safeTitle = escXml(title);
+  const safeSubtitle = escXml(subtitle);
+  const safeAngle = escXml(angle.toUpperCase());
   const shapes = {
     scarf: `
       <path d="M96 90 C130 65, 200 65, 224 100 C244 130, 232 215, 214 295 L164 295 C172 220, 178 160, 150 150 C122 140, 114 215, 118 310 L74 310 C66 225, 68 115, 96 90 Z" fill="${accent}" opacity="0.9"/>
@@ -50,10 +61,10 @@ function makeProductSvg({ bg, accent, title, subtitle, angle, motif }) {
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400">
       <rect width="300" height="400" fill="${bg}"/>
       <rect x="16" y="16" width="268" height="368" fill="none" stroke="#14231D" stroke-opacity="0.1" stroke-width="1"/>
-      <text x="28" y="42" font-family="sans-serif" font-size="9" letter-spacing="2" fill="#14231D" opacity="0.5">${angle.toUpperCase()}</text>
+      <text x="272" y="42" text-anchor="end" font-family="sans-serif" font-size="9" letter-spacing="1.6" fill="#14231D" opacity="0.45">${safeAngle}</text>
       ${shapes[motif] || shapes.scarf}
-      <text x="28" y="352" font-family="Georgia, serif" font-size="18" fill="#14231D">${title}</text>
-      <text x="28" y="370" font-family="sans-serif" font-size="10.5" fill="#5B6964">${subtitle}</text>
+      <text x="28" y="352" font-family="Georgia, serif" font-size="18" fill="#14231D">${safeTitle}</text>
+      <text x="28" y="370" font-family="sans-serif" font-size="10.5" fill="#5B6964">${safeSubtitle}</text>
     </svg>
   `.trim();
 
