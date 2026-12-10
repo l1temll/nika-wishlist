@@ -1630,7 +1630,7 @@ button {
   .price-slider-block {
     flex-direction: column;
     align-items: stretch;
-    gap: 6px;
+    gap: 12px;
   }
 
   .dual-range-input::-webkit-slider-thumb {
