@@ -201,6 +201,96 @@ button {
   color: var(--paper);
 }
 
+/* Dual-Handle Price Range Slider */
+.price-slider-block {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  max-width: 560px;
+  width: 100%;
+}
+
+.price-range-values {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-range-values strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.dual-range-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 170px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+}
+
+.dual-range-track {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.dual-range-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+.dual-range-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  background: transparent;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+}
+
+.dual-range-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  cursor: grab;
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+.dual-range-input::-webkit-slider-thumb:hover,
+.dual-range-input::-webkit-slider-thumb:active {
+  transform: scale(1.14);
+  background: var(--ink);
+}
+
+.dual-range-input::-moz-range-thumb {
+  pointer-events: auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  cursor: grab;
+}
+
 .curtain-bar {
   max-width: var(--max-w);
   margin: 0 auto;
@@ -1008,6 +1098,35 @@ button {
   gap: 14px;
 }
 
+.import-box {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.import-box-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.import-status-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.import-status-hint.is-error {
+  color: var(--rowan);
+}
+
+.import-status-hint.is-ok {
+  color: var(--pine);
+}
+
 .editor-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1303,5 +1422,11 @@ button {
 
   .curtain-active-summary {
     display: none;
+  }
+
+  .price-slider-block {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
   }
 }

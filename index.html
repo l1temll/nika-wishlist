@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Вишлист Ники — Зима</title>
+  <title>Вишлист на день рождения Ники</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <!-- Subtle analog paper grain & delicate frost motes -->
@@ -34,12 +34,18 @@
         <div class="filter-rows">
           <div class="filter-row">
             <span class="filter-label">Цена</span>
-            <div class="filter-chips" id="priceChips" role="group" aria-label="Фильтр по цене">
-              <button type="button" class="chip is-active" data-price="all">Любая</button>
-              <button type="button" class="chip" data-price="0-1500">до 1 500 ₽</button>
-              <button type="button" class="chip" data-price="1500-5000">1 500 – 5 000 ₽</button>
-              <button type="button" class="chip" data-price="5000-15000">5 000 – 15 000 ₽</button>
-              <button type="button" class="chip" data-price="15000-inf">от 15 000 ₽</button>
+            <div class="price-slider-block" id="priceSliderBlock">
+              <div class="price-range-values">
+                <span>от <strong id="priceMinLabel">0 ₽</strong></span>
+                <span>до <strong id="priceMaxLabel">0 ₽</strong></span>
+              </div>
+              <div class="dual-range-wrap">
+                <div class="dual-range-track">
+                  <div class="dual-range-fill" id="priceTrackFill"></div>
+                </div>
+                <input type="range" id="priceMinRange" class="dual-range-input" min="0" max="0" step="10" value="0" aria-label="Минимальная цена" />
+                <input type="range" id="priceMaxRange" class="dual-range-input" min="0" max="0" step="10" value="0" aria-label="Максимальная цена" />
+              </div>
             </div>
           </div>
 
@@ -93,13 +99,13 @@
     <section class="editorial-head">
       <div class="editorial-title-col">
         <div class="micro-kicker">
-          <span id="seasonBadge">Зимний выпуск</span>
+          <span id="seasonBadge">Праздничный выпуск</span>
           <span class="kicker-dot" aria-hidden="true">·</span>
           <span id="eventDateText">День рождения Ники</span>
         </div>
-        <h1 class="page-title" id="wishlistTitle">Список желаний <em>к зиме</em></h1>
+        <h1 class="page-title" id="wishlistTitle">Список желаний <em>ко дню рождения</em></h1>
         <p class="editorial-lead" id="wishlistSubtitle">
-          Выбирайте подарок по душе, бронируйте в один клик — так точно ничего не повторится. Когда подарок уже куплен или заказан, отметьте его оплаченным.
+          Выбирайте подарок к празднику, бронируйте в один клик — так точно ничего не повторится. Когда подарок уже куплен или заказан, отметьте его оплаченным.
         </p>
       </div>
 
@@ -236,6 +242,16 @@
 
       <form id="editorForm" class="stack-form">
         <input type="hidden" id="editItemId" />
+
+        <!-- Wildberries / Ozon Card Importer -->
+        <div class="import-box">
+          <span class="import-box-label">Импорт карточки с Wildberries или Ozon</span>
+          <div class="url-add-row">
+            <input type="text" id="importUrlInput" placeholder="Вставьте ссылку WB / Ozon или артикул Wildberries" />
+            <button type="button" class="btn-ink btn-sm" id="importCardBtn">Импортировать</button>
+          </div>
+          <p class="import-status-hint hidden" id="importStatusHint"></p>
+        </div>
 
         <div class="editor-grid">
           <label class="field field-span-2">
@@ -391,7 +407,7 @@
 
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/config.js?v=2"></script>
-  <script type="module" src="js/app.js?v=2"></script>
+  <script src="js/config.js?v=3"></script>
+  <script type="module" src="js/app.js?v=3"></script>
 </body>
 </html>

@@ -73,9 +73,9 @@ function makeProductSvg({ bg, accent, title, subtitle, angle, motif }) {
 
 export const DEFAULT_WISHLIST_STATE = {
   meta: {
-    title: 'Список желаний <em>к зиме</em>',
+    title: 'Список желаний <em>ко дню рождения</em>',
     subtitle:
-      'Выбирайте подарок по душе, бронируйте в один клик — так точно ничего не повторится. Когда подарок уже куплен или заказан, отметьте его оплаченным.',
+      'Выбирайте подарок к празднику, бронируйте в один клик — так точно ничего не повторится. Когда подарок уже куплен или заказан, отметьте его оплаченным.',
     adminClaimed: false,
     adminSecretHash: '',
     updatedAt: Date.now()

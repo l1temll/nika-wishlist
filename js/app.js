@@ -2,7 +2,8 @@ import {
   WishlistStore,
   getSavedGuestName,
   setSavedGuestName
-} from './storage.js?v=2';
+} from './storage.js?v=3';
+import { importMarketplaceCard } from './importer.js?v=3';
 
 const PRESET_CATEGORIES = [
   'Одежда и обувь',
@@ -28,12 +29,15 @@ const PLACEHOLDER_IMG =
 const store = new WishlistStore();
 
 const filters = {
-  price: 'all',
+  priceMin: null,
+  priceMax: null,
   category: 'all',
   status: 'all',
   sort: 'default',
   query: ''
 };
+
+let prevPriceBounds = { min: 0, max: 0 };
 
 let detailItemId = null;
 let detailImgIndex = 0;
@@ -46,7 +50,11 @@ const curtainShell = document.getElementById('curtainShell');
 const curtainToggle = document.getElementById('curtainToggle');
 const curtainPanel = document.getElementById('curtainPanel');
 const activeFilterSummary = document.getElementById('activeFilterSummary');
-const priceChips = document.getElementById('priceChips');
+const priceMinLabel = document.getElementById('priceMinLabel');
+const priceMaxLabel = document.getElementById('priceMaxLabel');
+const priceMinRange = document.getElementById('priceMinRange');
+const priceMaxRange = document.getElementById('priceMaxRange');
+const priceTrackFill = document.getElementById('priceTrackFill');
 const categoryChips = document.getElementById('categoryChips');
 const statusChips = document.getElementById('statusChips');
 const sortSelect = document.getElementById('sortSelect');
@@ -104,6 +112,9 @@ const actionSubmitBtn = document.getElementById('actionSubmitBtn');
 const editorModal = document.getElementById('editorModal');
 const editorTitle = document.getElementById('editorTitle');
 const editorForm = document.getElementById('editorForm');
+const importUrlInput = document.getElementById('importUrlInput');
+const importCardBtn = document.getElementById('importCardBtn');
+const importStatusHint = document.getElementById('importStatusHint');
 const editItemId = document.getElementById('editItemId');
 const editTitle = document.getElementById('editTitle');
 const editPrice = document.getElementById('editPrice');
@@ -231,19 +242,73 @@ function renderCategoryChips() {
   datalist.innerHTML = categories.map((c) => `<option value="${escapeHtml(c)}"></option>`).join('');
 }
 
-function matchPriceRange(price, rangeKey) {
-  if (rangeKey === 'all') return true;
-  if (rangeKey === '0-1500') return price <= 1500;
-  if (rangeKey === '1500-5000') return price > 1500 && price <= 5000;
-  if (rangeKey === '5000-15000') return price > 5000 && price <= 15000;
-  if (rangeKey === '15000-inf') return price > 15000;
-  return true;
+function getPriceBounds() {
+  const items = store.state.items;
+  if (!items.length) return { min: 0, max: 0 };
+  let min = Infinity;
+  let max = -Infinity;
+  for (const item of items) {
+    const p = Number(item.price) || 0;
+    if (p < min) min = p;
+    if (p > max) max = p;
+  }
+  return { min, max };
+}
+
+function syncPriceBounds(forceReset = false) {
+  const bounds = getPriceBounds();
+  if (forceReset || filters.priceMin === null || filters.priceMin === prevPriceBounds.min) {
+    filters.priceMin = bounds.min;
+  } else {
+    filters.priceMin = Math.max(bounds.min, Math.min(bounds.max, filters.priceMin));
+  }
+
+  if (forceReset || filters.priceMax === null || filters.priceMax === prevPriceBounds.max) {
+    filters.priceMax = bounds.max;
+  } else {
+    filters.priceMax = Math.min(bounds.max, Math.max(filters.priceMin, filters.priceMax));
+  }
+
+  prevPriceBounds = bounds;
+  renderPriceSlider(bounds);
+}
+
+function renderPriceSlider(bounds = getPriceBounds()) {
+  const { min, max } = bounds;
+  const minVal = filters.priceMin ?? min;
+  const maxVal = filters.priceMax ?? max;
+
+  priceMinRange.min = String(min);
+  priceMinRange.max = String(max);
+  priceMinRange.step = '1';
+  priceMinRange.value = String(minVal);
+
+  priceMaxRange.min = String(min);
+  priceMaxRange.max = String(max);
+  priceMaxRange.step = '1';
+  priceMaxRange.value = String(maxVal);
+
+  const disabled = min >= max;
+  priceMinRange.disabled = disabled;
+  priceMaxRange.disabled = disabled;
+
+  priceMinLabel.textContent = formatPrice(minVal);
+  priceMaxLabel.textContent = formatPrice(maxVal);
+
+  const span = max - min;
+  const leftPct = span > 0 ? ((minVal - min) / span) * 100 : 0;
+  const rightPct = span > 0 ? ((maxVal - min) / span) * 100 : 100;
+  priceTrackFill.style.left = `${leftPct}%`;
+  priceTrackFill.style.width = `${Math.max(0, rightPct - leftPct)}%`;
 }
 
 function getFilteredItems() {
   const q = filters.query.trim().toLowerCase();
+  const minBound = filters.priceMin ?? 0;
+  const maxBound = filters.priceMax ?? Infinity;
   const list = store.state.items.filter((item) => {
-    if (!matchPriceRange(item.price, filters.price)) return false;
+    const p = Number(item.price) || 0;
+    if (p < minBound || p > maxBound) return false;
     if (filters.category !== 'all' && item.category !== filters.category) return false;
     if (filters.status !== 'all' && item.status !== filters.status) return false;
     if (q) {
@@ -268,9 +333,13 @@ function getFilteredItems() {
 
 function updateFilterSummary() {
   const parts = [];
-  if (filters.price !== 'all') {
-    const activePriceEl = priceChips.querySelector(`[data-price="${filters.price}"]`);
-    if (activePriceEl) parts.push(activePriceEl.textContent);
+  const bounds = getPriceBounds();
+  if (
+    bounds.max > bounds.min &&
+    ((filters.priceMin !== null && filters.priceMin > bounds.min) ||
+      (filters.priceMax !== null && filters.priceMax < bounds.max))
+  ) {
+    parts.push(`${formatPrice(filters.priceMin)} – ${formatPrice(filters.priceMax)}`);
   }
   if (filters.category !== 'all') parts.push(filters.category);
   if (filters.status !== 'all') {
@@ -291,7 +360,9 @@ function renderRoleAndHeader() {
   const available = items.filter((i) => i.status === 'available').length;
   const paid = items.filter((i) => i.status === 'paid').length;
 
-  wishlistTitle.innerHTML = renderSafeTitle(store.state.meta.title || 'Список желаний <em>к зиме</em>');
+  wishlistTitle.innerHTML = renderSafeTitle(
+    store.state.meta.title || 'Список желаний <em>ко дню рождения</em>'
+  );
   wishlistSubtitle.textContent = store.state.meta.subtitle || '';
   statTotal.textContent = String(total);
   statAvailable.textContent = String(available);
@@ -480,6 +551,7 @@ function attachWbScrubbing() {
 }
 
 function renderAll() {
+  syncPriceBounds(false);
   renderCategoryChips();
   renderRoleAndHeader();
   renderGrid();
@@ -489,11 +561,19 @@ function renderAll() {
 }
 
 // Filter listeners
-priceChips.addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-price]');
-  if (!btn) return;
-  filters.price = btn.getAttribute('data-price');
-  priceChips.querySelectorAll('.chip').forEach((c) => c.classList.toggle('is-active', c === btn));
+priceMinRange.addEventListener('input', () => {
+  const val = Number(priceMinRange.value);
+  const maxVal = filters.priceMax ?? getPriceBounds().max;
+  filters.priceMin = Math.min(val, maxVal);
+  renderPriceSlider();
+  renderGrid();
+});
+
+priceMaxRange.addEventListener('input', () => {
+  const val = Number(priceMaxRange.value);
+  const minVal = filters.priceMin ?? getPriceBounds().min;
+  filters.priceMax = Math.max(val, minVal);
+  renderPriceSlider();
   renderGrid();
 });
 
@@ -524,14 +604,13 @@ searchInput.addEventListener('input', () => {
 });
 
 function resetAllFilters() {
-  filters.price = 'all';
+  syncPriceBounds(true);
   filters.category = 'all';
   filters.status = 'all';
   filters.sort = 'default';
   filters.query = '';
   searchInput.value = '';
   sortSelect.value = 'default';
-  priceChips.querySelectorAll('.chip').forEach((c) => c.classList.toggle('is-active', c.dataset.price === 'all'));
   statusChips.querySelectorAll('.chip').forEach((c) => c.classList.toggle('is-active', c.dataset.status === 'all'));
   renderCategoryChips();
   renderGrid();
@@ -813,9 +892,71 @@ addImageUrlBtn.addEventListener('click', () => {
   renderEditorPhotos();
 });
 
+function setImportStatus(message, type = 'info') {
+  if (!message) {
+    importStatusHint.classList.add('hidden');
+    importStatusHint.textContent = '';
+    importStatusHint.classList.remove('is-error', 'is-ok');
+    return;
+  }
+  importStatusHint.textContent = message;
+  importStatusHint.classList.remove('hidden', 'is-error', 'is-ok');
+  if (type === 'error') importStatusHint.classList.add('is-error');
+  if (type === 'ok') importStatusHint.classList.add('is-ok');
+}
+
+async function runMarketplaceImport() {
+  const raw = importUrlInput.value.trim();
+  if (!raw) {
+    setImportStatus('Вставьте ссылку на Wildberries / Ozon или артикул WB.', 'error');
+    return;
+  }
+
+  importCardBtn.disabled = true;
+  importCardBtn.textContent = 'Загрузка...';
+  setImportStatus('Получаем карточку товара...');
+
+  try {
+    const result = await importMarketplaceCard(raw);
+    if (result.title) editTitle.value = result.title;
+    if (result.brand) editBrand.value = result.brand;
+    if (result.category) editCategory.value = result.category;
+    if (result.price !== null && result.price !== undefined) {
+      editPrice.value = String(result.price);
+    }
+    if (result.url) editUrl.value = result.url;
+    if (result.note && !editNote.value.trim()) editNote.value = result.note;
+
+    if (result.images && result.images.length) {
+      // Prepend imported photos so cover/avatar matches the imported card
+      const unique = result.images.filter((src) => !editorPhotos.includes(src));
+      editorPhotos = [...unique, ...editorPhotos];
+      renderEditorPhotos();
+    }
+
+    setImportStatus(result.message, 'ok');
+    showToast(result.source === 'wb' ? 'Карточка с Wildberries загружена' : 'Ссылка Ozon обработана');
+  } catch (err) {
+    setImportStatus(err?.message || 'Не удалось импортировать карточку.', 'error');
+  } finally {
+    importCardBtn.disabled = false;
+    importCardBtn.textContent = 'Импортировать';
+  }
+}
+
+importCardBtn.addEventListener('click', runMarketplaceImport);
+importUrlInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    runMarketplaceImport();
+  }
+});
+
 function openEditorModal(itemId = null) {
   if (!store.effectiveIsAdmin) return;
   const existing = itemId ? store.state.items.find((x) => x.id === itemId) : null;
+  importUrlInput.value = '';
+  setImportStatus('');
 
   if (existing) {
     editorTitle.textContent = 'Редактировать карточку';

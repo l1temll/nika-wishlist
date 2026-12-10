@@ -1,4 +1,4 @@
-import { DEFAULT_WISHLIST_STATE } from './default-data.js?v=2';
+import { DEFAULT_WISHLIST_STATE } from './default-data.js?v=3';
 
 const LOCAL_STATE_KEY = 'nika_wishlist_state_v1';
 const ADMIN_SECRET_KEY = 'nika_wishlist_admin_secret_v1';
@@ -127,11 +127,21 @@ export class WishlistStore {
     const base = cloneDefault();
     const defaultCandle = base.items.find((x) => x.id === 'item-candle-06');
     const itemsRaw = Array.isArray(raw.items) ? raw.items : Object.values(raw.items || {});
+    const mergedMeta = {
+      ...base.meta,
+      ...(raw.meta || {})
+    };
+    if (mergedMeta.title === 'Список желаний <em>к зиме</em>') {
+      mergedMeta.title = base.meta.title;
+    }
+    if (
+      mergedMeta.subtitle ===
+      'Выбирайте подарок по душе, бронируйте в один клик — так точно ничего не повторится. Когда подарок уже куплен или заказан, отметьте его оплаченным.'
+    ) {
+      mergedMeta.subtitle = base.meta.subtitle;
+    }
     return {
-      meta: {
-        ...base.meta,
-        ...(raw.meta || {})
-      },
+      meta: mergedMeta,
       items: itemsRaw
         .filter(Boolean)
         .map((item) => {
