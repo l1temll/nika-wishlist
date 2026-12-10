@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Вишлист Ники — Зима</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle analog paper grain & delicate frost motes -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+  <canvas id="snowCanvas" class="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- TOP PULL-DOWN FILTER CURTAIN ("Шторка") -->
+  <header class="curtain-shell" id="curtainShell">
+    <div class="curtain-panel" id="curtainPanel" aria-hidden="false">
+      <div class="curtain-inner">
+        <div class="curtain-top-row">
+          <span class="curtain-eyebrow">Фильтр подарков</span>
+          <div class="curtain-top-actions">
+            <select id="sortSelect" class="inline-select" aria-label="Сортировка">
+              <option value="default">Сначала новые</option>
+              <option value="priority">Сначала самые желанные</option>
+              <option value="price-asc">Сначала дешевле</option>
+              <option value="price-desc">Сначала дороже</option>
+            </select>
+            <button type="button" class="text-btn hidden" id="resetFiltersBtn">Сбросить всё</button>
+          </div>
+        </div>
+
+        <div class="filter-rows">
+          <div class="filter-row">
+            <span class="filter-label">Цена</span>
+            <div class="filter-chips" id="priceChips" role="group" aria-label="Фильтр по цене">
+              <button type="button" class="chip is-active" data-price="all">Любая</button>
+              <button type="button" class="chip" data-price="0-1500">до 1 500 ₽</button>
+              <button type="button" class="chip" data-price="1500-5000">1 500 – 5 000 ₽</button>
+              <button type="button" class="chip" data-price="5000-15000">5 000 – 15 000 ₽</button>
+              <button type="button" class="chip" data-price="15000-inf">от 15 000 ₽</button>
+            </div>
+          </div>
+
+          <div class="filter-row">
+            <span class="filter-label">Категория</span>
+            <div class="filter-chips" id="categoryChips" role="group" aria-label="Фильтр по типу товара"></div>
+          </div>
+
+          <div class="filter-row">
+            <span class="filter-label">Статус</span>
+            <div class="filter-chips" id="statusChips" role="group" aria-label="Фильтр по статусу">
+              <button type="button" class="chip is-active" data-status="all">Все</button>
+              <button type="button" class="chip" data-status="available">Свободно</button>
+              <button type="button" class="chip" data-status="booked">Забронировано</button>
+              <button type="button" class="chip" data-status="paid">Оплачено</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Curtain Pull Handle Bar -->
+    <div class="curtain-bar">
+      <div class="curtain-bar-inner">
+        <button type="button" class="curtain-toggle" id="curtainToggle" aria-expanded="true" aria-controls="curtainPanel">
+          <span class="curtain-grip" aria-hidden="true"></span>
+          <span class="curtain-toggle-text">Шторка фильтров</span>
+          <span class="curtain-active-summary" id="activeFilterSummary">Все подарки</span>
+          <svg class="curtain-chevron" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M3 8.5L7 4.5L11 8.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <div class="bar-right">
+          <span class="role-pill" id="roleBadge">Гость</span>
+          <button type="button" class="text-btn hidden" id="toggleGuestPreviewBtn" title="Посмотреть сайт глазами гостя">Режим гостя</button>
+          <button type="button" class="btn-ink btn-sm hidden" id="openAddModalBtn">+ Добавить товар</button>
+          <button type="button" class="icon-btn hidden" id="openSettingsBtn" title="Настройки и синхронизация" aria-label="Настройки">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <!-- Asymmetric Editorial Header (no boxes, directly on winter paper) -->
+    <section class="editorial-head">
+      <div class="editorial-title-col">
+        <div class="micro-kicker">
+          <span id="seasonBadge">Зимний выпуск</span>
+          <span class="kicker-dot" aria-hidden="true">·</span>
+          <span id="eventDateText">День рождения Ники</span>
+        </div>
+        <h1 class="page-title" id="wishlistTitle">Список желаний <em>к зиме</em></h1>
+        <p class="editorial-lead" id="wishlistSubtitle">
+          Выбирайте подарок по душе, бронируйте в один клик — так точно ничего не повторится. Когда подарок уже куплен или заказан, отметьте его оплаченным.
+        </p>
+      </div>
+
+      <div class="editorial-meta-col">
+        <div class="stat-line">
+          <span class="stat-num" id="statTotal">0</span>
+          <span class="stat-desc">всего идей</span>
+        </div>
+        <div class="stat-line">
+          <span class="stat-num" id="statAvailable">0</span>
+          <span class="stat-desc">свободно</span>
+        </div>
+        <div class="stat-line">
+          <span class="stat-num" id="statPaid">0</span>
+          <span class="stat-desc">уже оплачено</span>
+        </div>
+        <div class="sync-line" id="syncStatusLine">Локальное хранение</div>
+      </div>
+    </section>
+
+    <!-- First-time Admin notice strip (inline hairline strip, not a floating card) -->
+    <div class="admin-banner hidden" id="firstAdminNotice">
+      <div class="admin-banner-text">
+        <strong>Вы вошли первой — права администратора (Ника) активны.</strong>
+        Вы можете добавлять товары, загружать несколько фото как на WB и менять описания.
+        <span id="adminKeyHint"></span>
+      </div>
+      <div class="admin-banner-actions">
+        <button type="button" class="text-btn" id="openSyncFromBannerBtn">Синхронизация для гостей</button>
+        <button type="button" class="text-btn" id="dismissBannerBtn">Скрыть</button>
+      </div>
+    </div>
+
+    <!-- Search & Quick Count Strip -->
+    <div class="catalog-toolbar">
+      <div class="search-inline">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="M20 20L16.65 16.65" stroke-linecap="round"/>
+        </svg>
+        <input type="search" id="searchInput" placeholder="Найти подарок по названию или бренду..." autocomplete="off" />
+      </div>
+      <span class="result-count" id="resultCount">Показано: 0</span>
+    </div>
+
+    <!-- Wildberries-style clean borderless product grid -->
+    <section class="wishlist-grid" id="wishlistGrid" aria-live="polite"></section>
+
+    <div class="empty-state hidden" id="emptyState">
+      <p class="empty-title">По выбранным фильтрам ничего не нашлось</p>
+      <p class="empty-sub">Попробуйте расширить диапазон цены или сбросить фильтры в верхней шторке.</p>
+      <button type="button" class="btn-outline" id="emptyResetBtn">Показать все подарки</button>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Зимний вишлист · Сделано с теплом</span>
+      <div class="footer-actions">
+        <button type="button" class="text-btn" id="snowToggleBtn">Снег: вкл</button>
+        <button type="button" class="text-btn" id="adminLoginBtn">Вход для Ники</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- PRODUCT DETAIL MODAL -->
+  <div class="modal-backdrop hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-sheet modal-detail">
+      <button type="button" class="modal-close" data-close="detailModal" aria-label="Закрыть">✕</button>
+      <div class="detail-layout">
+        <div class="detail-gallery">
+          <div class="detail-main-photo-wrap">
+            <img id="detailMainImg" src="" alt="" />
+            <button type="button" class="gallery-arrow prev" id="detailPrevImg" aria-label="Предыдущее фото">‹</button>
+            <button type="button" class="gallery-arrow next" id="detailNextImg" aria-label="Следующее фото">›</button>
+          </div>
+          <div class="detail-thumbs" id="detailThumbs"></div>
+        </div>
+
+        <div class="detail-info">
+          <div class="detail-meta-row">
+            <span class="detail-category" id="detailCategory"></span>
+            <span class="detail-status-tag" id="detailStatusTag"></span>
+          </div>
+          <h2 class="detail-title" id="detailTitle"></h2>
+          <div class="detail-price-row">
+            <span class="detail-price" id="detailPrice"></span>
+            <span class="detail-brand" id="detailBrand"></span>
+          </div>
+          <p class="detail-note" id="detailNote"></p>
+          <a id="detailLink" class="detail-ext-link hidden" href="#" target="_blank" rel="noopener noreferrer">
+            Открыть в магазине ↗
+          </a>
+
+          <div class="detail-booking-info hidden" id="detailBookingInfo"></div>
+
+          <div class="detail-actions" id="detailActions"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOOK / PAY MODAL -->
+  <div class="modal-backdrop hidden" id="actionModal" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle">
+    <div class="modal-sheet modal-compact">
+      <button type="button" class="modal-close" data-close="actionModal" aria-label="Закрыть">✕</button>
+      <h2 class="modal-title" id="actionModalTitle">Забронировать подарок</h2>
+      <p class="modal-desc" id="actionModalDesc"></p>
+
+      <form id="actionForm" class="stack-form">
+        <label class="field">
+          <span>Ваше имя (чтобы Ника или другие гости видели, кто занял)</span>
+          <input type="text" id="guestNameInput" required maxlength="40" placeholder="Например: Алина" />
+        </label>
+
+        <label class="field-check" id="markPaidImmediateWrap">
+          <input type="checkbox" id="markPaidImmediate" />
+          <span>Уже оплачено / заказано</span>
+        </label>
+
+        <div class="form-footer">
+          <button type="button" class="btn-outline" data-close="actionModal">Отмена</button>
+          <button type="submit" class="btn-ink" id="actionSubmitBtn">Подтвердить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN ADD / EDIT ITEM MODAL -->
+  <div class="modal-backdrop hidden" id="editorModal" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+    <div class="modal-sheet modal-editor">
+      <button type="button" class="modal-close" data-close="editorModal" aria-label="Закрыть">✕</button>
+      <h2 class="modal-title" id="editorTitle">Новый подарок</h2>
+
+      <form id="editorForm" class="stack-form">
+        <input type="hidden" id="editItemId" />
+
+        <div class="editor-grid">
+          <label class="field field-span-2">
+            <span>Название товара *</span>
+            <input type="text" id="editTitle" required maxlength="120" placeholder="Например: Кашемировый шарф в молочном цвете" />
+          </label>
+
+          <label class="field">
+            <span>Цена (₽) *</span>
+            <input type="number" id="editPrice" required min="0" step="10" placeholder="3990" />
+          </label>
+
+          <label class="field">
+            <span>Бренд или магазин</span>
+            <input type="text" id="editBrand" maxlength="50" placeholder="WB / Lime / Золотое Яблоко" />
+          </label>
+
+          <label class="field">
+            <span>Категория *</span>
+            <input type="text" id="editCategory" list="categorySuggestions" required maxlength="40" placeholder="Одежда и обувь" />
+            <datalist id="categorySuggestions">
+              <option value="Одежда и обувь"></option>
+              <option value="Красота и уход"></option>
+              <option value="Дом и уют"></option>
+              <option value="Техника"></option>
+              <option value="Аксессуары"></option>
+              <option value="Хобби и книги"></option>
+              <option value="Впечатления"></option>
+            </datalist>
+          </label>
+
+          <label class="field">
+            <span>Желанность</span>
+            <select id="editPriority">
+              <option value="normal">Обычное желание</option>
+              <option value="high">Очень хочется</option>
+              <option value="dream">Главная мечта</option>
+            </select>
+          </label>
+
+          <label class="field field-span-2">
+            <span>Ссылка на товар (WB, Ozon и т.д.)</span>
+            <input type="url" id="editUrl" placeholder="https://www.wildberries.ru/catalog/..." />
+          </label>
+
+          <label class="field field-span-2">
+            <span>Комментарий (размер, цвет, оттенок)</span>
+            <textarea id="editNote" rows="2" maxlength="300" placeholder="Размер S, оттенок «слоновая кость»"></textarea>
+          </label>
+        </div>
+
+        <!-- WB-style Multi-Image Uploader -->
+        <div class="media-editor">
+          <div class="media-editor-head">
+            <span>Изображения карточки (как на WB — можно несколько, первое будет обложкой)</span>
+            <label class="upload-trigger">
+              + Загрузить фото
+              <input type="file" id="imageFileInput" accept="image/*" multiple hidden />
+            </label>
+          </div>
+
+          <div class="url-add-row">
+            <input type="url" id="imageUrlInput" placeholder="Или вставьте прямую ссылку на картинку (https://...)" />
+            <button type="button" class="btn-outline btn-sm" id="addImageUrlBtn">Добавить URL</button>
+          </div>
+
+          <div class="editor-photos-list" id="editorPhotosList"></div>
+        </div>
+
+        <div class="editor-status-row hidden" id="editorStatusControls">
+          <span>Текущий статус: <strong id="editorCurrentStatus"></strong></span>
+          <button type="button" class="text-btn" id="resetItemStatusBtn">Сбросить бронь/оплату</button>
+        </div>
+
+        <div class="form-footer form-footer-split">
+          <button type="button" class="btn-danger hidden" id="deleteItemBtn">Удалить товар</button>
+          <div class="form-footer-right">
+            <button type="button" class="btn-outline" data-close="editorModal">Отмена</button>
+            <button type="submit" class="btn-ink">Сохранить карточку</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN SETTINGS / SYNC / LOGIN MODAL -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-sheet modal-compact">
+      <button type="button" class="modal-close" data-close="settingsModal" aria-label="Закрыть">✕</button>
+      <h2 class="modal-title" id="settingsTitle">Управление вишлистом (Ника)</h2>
+
+      <div id="adminAuthLoginBlock" class="stack-form hidden">
+        <p class="modal-desc">
+          Права администратора уже закреплены за Никой. Чтобы редактировать товары с другого устройства, введите секретный ключ Ники:
+        </p>
+        <label class="field">
+          <span>Ключ администратора</span>
+          <input type="password" id="adminKeyInput" placeholder="Вставьте ключ Ники" />
+        </label>
+        <p class="form-error hidden" id="adminAuthError">Ключ не подошёл.</p>
+        <div class="form-footer">
+          <button type="button" class="btn-ink" id="submitAdminKeyBtn">Войти как Ника</button>
+        </div>
+      </div>
+
+      <div id="adminSettingsBody" class="stack-form hidden">
+        <label class="field">
+          <span>Заголовок страницы</span>
+          <input type="text" id="settingTitleInput" maxlength="60" />
+        </label>
+        <label class="field">
+          <span>Подпись / обращение к гостям</span>
+          <textarea id="settingSubtitleInput" rows="2" maxlength="220"></textarea>
+        </label>
+
+        <hr class="hairline-sep" />
+
+        <div class="sync-box">
+          <div class="sync-box-head">
+            <strong>Общая база для всех гостей (Firebase RTDB)</strong>
+            <span class="sync-pill" id="modalSyncBadge">Не подключена</span>
+          </div>
+          <p class="modal-desc-sm">
+            GitHub Pages — статический хостинг. Чтобы друзья на своих телефонах видели добавленные вами товары и могли бронировать их в реальном времени, вставьте URL бесплатной Firebase Realtime Database (например, <code>https://your-app-default-rtdb.firebaseio.com</code>).
+          </p>
+          <div class="url-add-row">
+            <input type="url" id="firebaseUrlInput" placeholder="https://...-default-rtdb.firebaseio.com" />
+            <button type="button" class="btn-ink btn-sm" id="saveFirebaseBtn">Подключить</button>
+          </div>
+          <div class="sync-links-row">
+            <button type="button" class="btn-outline btn-sm" id="copyGuestLinkBtn">Скопировать ссылку для гостей</button>
+            <button type="button" class="btn-outline btn-sm" id="copyAdminLinkBtn">Скопировать ключ-ссылку Ники</button>
+          </div>
+        </div>
+
+        <hr class="hairline-sep" />
+
+        <div class="sync-links-row">
+          <button type="button" class="btn-outline btn-sm" id="exportJsonBtn">Экспорт JSON</button>
+          <label class="btn-outline btn-sm upload-btn-inline">
+            Импорт JSON
+            <input type="file" id="importJsonInput" accept="application/json" hidden />
+          </label>
+          <button type="button" class="text-btn" id="saveGeneralSettingsBtn">Сохранить текст шапки</button>
+        </div>
+
+        <p class="admin-secret-display">
+          Ключ Ники для входа с другого устройства: <code id="displayAdminSecret"></code>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
