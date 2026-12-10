@@ -2,8 +2,8 @@ import {
   WishlistStore,
   getSavedGuestName,
   setSavedGuestName
-} from './storage.js?v=8';
-import { importMarketplaceCard } from './importer.js?v=8';
+} from './storage.js?v=9';
+import { importMarketplaceCard } from './importer.js?v=9';
 
 const PRESET_CATEGORIES = [
   'Одежда и обувь',
@@ -189,27 +189,74 @@ function mixRgb(rgb1, rgb2, weight2) {
   ];
 }
 
+function rgbToHsl(r, g, b) {
+  r /= 255;
+  g /= 255;
+  b /= 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  let h = 0;
+  let s = 0;
+  const l = (max + min) / 2;
+
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h /= 6;
+  }
+  return [h, s, l];
+}
+
+function hslToRgb(h, s, l) {
+  if (s === 0) {
+    const v = Math.round(l * 255);
+    return [v, v, v];
+  }
+  const hue2rgb = (p, q, t) => {
+    if (t < 0) t += 1;
+    if (t > 1) t -= 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  };
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  return [
+    Math.round(hue2rgb(p, q, h + 1 / 3) * 255),
+    Math.round(hue2rgb(p, q, h) * 255),
+    Math.round(hue2rgb(p, q, h - 1 / 3) * 255)
+  ];
+}
+
 function applyAccentTheme(rawHex) {
   const valid = typeof rawHex === 'string' && /^#[0-9a-f]{6}$/i.test(rawHex.trim());
   const hex = valid ? rawHex.trim().toLowerCase() : DEFAULT_ACCENT;
   const rgb = hexToRgb(hex);
+  const [h, s, l] = rgbToHsl(...rgb);
   const lum = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
 
   const hoverRgb = lum > 0.45 ? mixRgb(rgb, [0, 0, 0], 0.12) : mixRgb(rgb, [255, 255, 255], 0.14);
-  const deepRgb = lum > 0.28 ? mixRgb(rgb, [34, 24, 18], 0.46) : rgb;
+  // Derive readable hues directly from the chosen color's HSL hue instead of mixing toward black
+  const inkRgb = hslToRgb(h, Math.min(0.68, s * 1.15), Math.min(0.35, l));
+  const deepRgb = hslToRgb(h, Math.min(0.72, s * 1.2), Math.min(0.45, Math.max(0.28, l)));
+  const inkSoftRgb = hslToRgb(h, Math.min(0.55, s * 0.95), 0.43);
+  const inkMutedRgb = hslToRgb(h, Math.min(0.45, s * 0.8), 0.55);
+  const accentInkRgb = lum > 0.45 ? hslToRgb(h, Math.min(0.65, s * 1.15), 0.25) : [255, 255, 255];
+
   const softRgb = mixRgb(rgb, [255, 255, 255], 0.84);
   const lineRgb = mixRgb(rgb, [255, 255, 255], 0.72);
   const lineStrongRgb = mixRgb(rgb, [255, 255, 255], 0.48);
   const paperAltRgb = mixRgb(rgb, [255, 255, 255], 0.88);
-  const inkRgb = mixRgb(rgb, [24, 18, 14], 0.85);
-  const inkSoftRgb = mixRgb(rgb, [24, 18, 14], 0.65);
-  const inkMutedRgb = mixRgb(rgb, [24, 18, 14], 0.46);
 
   const root = document.documentElement.style;
   root.setProperty('--accent', hex);
   root.setProperty('--accent-hover', rgbToHex(...hoverRgb));
   root.setProperty('--accent-deep', rgbToHex(...deepRgb));
-  root.setProperty('--accent-ink', lum > 0.45 ? '#2b211b' : '#ffffff');
+  root.setProperty('--accent-ink', rgbToHex(...accentInkRgb));
   root.setProperty('--accent-soft', rgbToHex(...softRgb));
   root.setProperty('--booked-bg', rgbToHex(...softRgb));
   root.setProperty('--paper-alt', rgbToHex(...paperAltRgb));
