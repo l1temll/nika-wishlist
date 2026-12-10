@@ -2,8 +2,8 @@ import {
   WishlistStore,
   getSavedGuestName,
   setSavedGuestName
-} from './storage.js?v=3';
-import { importMarketplaceCard } from './importer.js?v=3';
+} from './storage.js?v=4';
+import { importMarketplaceCard } from './importer.js?v=4';
 
 const PRESET_CATEGORIES = [
   'Одежда и обувь',
@@ -361,7 +361,7 @@ function renderRoleAndHeader() {
   const paid = items.filter((i) => i.status === 'paid').length;
 
   wishlistTitle.innerHTML = renderSafeTitle(
-    store.state.meta.title || 'Список желаний <em>ко дню рождения</em>'
+    store.state.meta.title || 'Виш лист <em>ко дню рождения</em>'
   );
   wishlistSubtitle.textContent = store.state.meta.subtitle || '';
   statTotal.textContent = String(total);
@@ -1208,7 +1208,7 @@ function initSnowCanvas() {
         if (f.x < -4) f.x = w + 4;
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(116, 146, 158, ${f.alpha})`;
+        ctx.fillStyle = `rgba(212, 93, 132, ${f.alpha * 0.65})`;
         ctx.fill();
       }
     }

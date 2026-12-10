@@ -1,4 +1,4 @@
-import { DEFAULT_WISHLIST_STATE } from './default-data.js?v=3';
+import { DEFAULT_WISHLIST_STATE } from './default-data.js?v=4';
 
 const LOCAL_STATE_KEY = 'nika_wishlist_state_v1';
 const ADMIN_SECRET_KEY = 'nika_wishlist_admin_secret_v1';
@@ -131,7 +131,10 @@ export class WishlistStore {
       ...base.meta,
       ...(raw.meta || {})
     };
-    if (mergedMeta.title === 'Список желаний <em>к зиме</em>') {
+    if (
+      mergedMeta.title === 'Список желаний <em>к зиме</em>' ||
+      mergedMeta.title === 'Список желаний <em>ко дню рождения</em>'
+    ) {
       mergedMeta.title = base.meta.title;
     }
     if (
