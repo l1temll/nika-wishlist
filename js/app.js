@@ -2,8 +2,8 @@ import {
   WishlistStore,
   getSavedGuestName,
   setSavedGuestName
-} from './storage.js?v=9';
-import { importMarketplaceCard } from './importer.js?v=9';
+} from './storage.js?v=11';
+import { importMarketplaceCard } from './importer.js?v=11';
 
 const PRESET_CATEGORIES = [
   'Одежда и обувь',
@@ -32,6 +32,7 @@ const filters = {
   priceMin: null,
   priceMax: null,
   category: 'all',
+  marketplace: 'all',
   status: 'all',
   sort: 'default',
   query: ''
@@ -56,6 +57,7 @@ const priceMinRange = document.getElementById('priceMinRange');
 const priceMaxRange = document.getElementById('priceMaxRange');
 const priceTrackFill = document.getElementById('priceTrackFill');
 const categoryChips = document.getElementById('categoryChips');
+const marketplaceChips = document.getElementById('marketplaceChips');
 const statusChips = document.getElementById('statusChips');
 const sortSelect = document.getElementById('sortSelect');
 const resetFiltersBtn = document.getElementById('resetFiltersBtn');
@@ -93,6 +95,7 @@ const detailStatusTag = document.getElementById('detailStatusTag');
 const detailTitle = document.getElementById('detailTitle');
 const detailPrice = document.getElementById('detailPrice');
 const detailBrand = document.getElementById('detailBrand');
+const detailSize = document.getElementById('detailSize');
 const detailNote = document.getElementById('detailNote');
 const detailLink = document.getElementById('detailLink');
 const detailBookingInfo = document.getElementById('detailBookingInfo');
@@ -122,6 +125,8 @@ const editPriceHint = document.getElementById('editPriceHint');
 const editBrand = document.getElementById('editBrand');
 const editCategory = document.getElementById('editCategory');
 const editPriority = document.getElementById('editPriority');
+const editSizeWrap = document.getElementById('editSizeWrap');
+const editSize = document.getElementById('editSize');
 const editUrl = document.getElementById('editUrl');
 const editNote = document.getElementById('editNote');
 const imageFileInput = document.getElementById('imageFileInput');
@@ -423,6 +428,29 @@ function renderPriceSlider(bounds = getPriceBounds()) {
   priceTrackFill.style.width = `${Math.max(0, rightPct - leftPct)}%`;
 }
 
+function getItemMarketplaces(item) {
+  const url = (item.url || '').toLowerCase();
+  const brand = (item.brand || '').toLowerCase();
+  const isWb =
+    /wildberries\.|wb\.ru|wbbasket\.ru/i.test(url) ||
+    /(^|[\s/·,;.(])(wb|wildberries|вб)($|[\s/·,;.)])/i.test(brand);
+  const isOzon =
+    /ozon\.|ozone\.ru/i.test(url) ||
+    /(^|[\s/·,;.(])(ozon|озон)($|[\s/·,;.)])/i.test(brand);
+  return { isWb, isOzon, isOther: !isWb && !isOzon };
+}
+
+function isClothingOrShoesCategory(category) {
+  return /одежд|обув|верхн|плать|брюк|джинс|куртк|кофт|свитер|юбк|футболк|кроссов|ботин|сапог|туфл/i.test(
+    category || ''
+  );
+}
+
+function syncSizeFieldVisibility(hasSavedSize = false) {
+  const show = isClothingOrShoesCategory(editCategory.value) || Boolean(hasSavedSize);
+  editSizeWrap.classList.toggle('hidden', !show);
+}
+
 function getFilteredItems() {
   const q = filters.query.trim().toLowerCase();
   const minBound = filters.priceMin ?? 0;
@@ -431,9 +459,15 @@ function getFilteredItems() {
     const p = Number(item.price) || 0;
     if (p < minBound || p > maxBound) return false;
     if (filters.category !== 'all' && item.category !== filters.category) return false;
+    if (filters.marketplace !== 'all') {
+      const mp = getItemMarketplaces(item);
+      if (filters.marketplace === 'wb' && !mp.isWb) return false;
+      if (filters.marketplace === 'ozon' && !mp.isOzon) return false;
+      if (filters.marketplace === 'other' && !mp.isOther) return false;
+    }
     if (filters.status !== 'all' && item.status !== filters.status) return false;
     if (q) {
-      const hay = `${item.title} ${item.brand} ${item.category} ${item.note}`.toLowerCase();
+      const hay = `${item.title} ${item.brand} ${item.category} ${item.size || ''} ${item.note}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -463,6 +497,10 @@ function updateFilterSummary() {
     parts.push(`${formatPrice(filters.priceMin)} – ${formatPrice(filters.priceMax)}`);
   }
   if (filters.category !== 'all') parts.push(filters.category);
+  if (filters.marketplace !== 'all') {
+    const mpMap = { wb: 'WB', ozon: 'Ozon', other: 'Другие' };
+    parts.push(mpMap[filters.marketplace] || filters.marketplace);
+  }
   if (filters.status !== 'all') {
     const map = { available: 'Свободно', booked: 'Забронировано', paid: 'Оплачено' };
     parts.push(map[filters.status] || filters.status);
@@ -607,6 +645,7 @@ function renderGrid() {
             </div>
             <h3 class="product-title" data-action="open" data-id="${escapeHtml(item.id)}">${escapeHtml(item.title)}</h3>
             ${item.brand ? `<div class="product-brand">${escapeHtml(item.brand)}</div>` : ''}
+            ${item.size ? `<div class="product-size">Размер: ${escapeHtml(item.size)}</div>` : ''}
             ${isAvailableLayout ? `<div class="product-actions">${actionsHtml}</div>` : actionsHtml}
           </div>
         </article>
@@ -707,6 +746,14 @@ categoryChips.addEventListener('click', (e) => {
   renderGrid();
 });
 
+marketplaceChips.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-marketplace]');
+  if (!btn) return;
+  filters.marketplace = btn.getAttribute('data-marketplace');
+  marketplaceChips.querySelectorAll('.chip').forEach((c) => c.classList.toggle('is-active', c === btn));
+  renderGrid();
+});
+
 statusChips.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-status]');
   if (!btn) return;
@@ -728,11 +775,15 @@ searchInput.addEventListener('input', () => {
 function resetAllFilters() {
   syncPriceBounds(true);
   filters.category = 'all';
+  filters.marketplace = 'all';
   filters.status = 'all';
   filters.sort = 'default';
   filters.query = '';
   searchInput.value = '';
   sortSelect.value = 'default';
+  marketplaceChips
+    .querySelectorAll('.chip')
+    .forEach((c) => c.classList.toggle('is-active', c.dataset.marketplace === 'all'));
   statusChips.querySelectorAll('.chip').forEach((c) => c.classList.toggle('is-active', c.dataset.status === 'all'));
   renderCategoryChips();
   renderGrid();
@@ -817,6 +868,12 @@ function openDetailModal(id, startIdx = 0) {
   detailTitle.textContent = item.title;
   detailPrice.textContent = formatPrice(item.price);
   detailBrand.textContent = item.brand || '';
+  if (item.size) {
+    detailSize.textContent = `Размер: ${item.size}`;
+    detailSize.classList.remove('hidden');
+  } else {
+    detailSize.classList.add('hidden');
+  }
   detailNote.textContent = item.note || 'Без дополнительных комментариев.';
 
   if (item.url) {
@@ -1042,7 +1099,10 @@ async function runMarketplaceImport() {
     const result = await importMarketplaceCard(raw);
     if (result.title) editTitle.value = result.title;
     if (result.brand) editBrand.value = result.brand;
-    if (result.category) editCategory.value = result.category;
+    if (result.category) {
+      editCategory.value = result.category;
+      syncSizeFieldVisibility(Boolean(editSize.value.trim()));
+    }
     if (result.price !== null && result.price !== undefined) {
       editPrice.value = String(result.price);
       editPriceHint.classList.add('hidden');
@@ -1078,6 +1138,9 @@ importUrlInput.addEventListener('keydown', (e) => {
   }
 });
 
+editCategory.addEventListener('input', () => syncSizeFieldVisibility(Boolean(editSize.value.trim())));
+editCategory.addEventListener('change', () => syncSizeFieldVisibility(Boolean(editSize.value.trim())));
+
 function openEditorModal(itemId = null) {
   if (!store.effectiveIsAdmin) return;
   const existing = itemId ? store.state.items.find((x) => x.id === itemId) : null;
@@ -1092,11 +1155,13 @@ function openEditorModal(itemId = null) {
     editPrice.value = existing.price;
     editBrand.value = existing.brand || '';
     editCategory.value = existing.category || '';
+    editSize.value = existing.size || '';
     editPriority.value = existing.priority || 'normal';
     editUrl.value = existing.url || '';
     editNote.value = existing.note || '';
     editorPhotos = [...(existing.images || [])];
     deleteItemBtn.classList.remove('hidden');
+    syncSizeFieldVisibility(Boolean(existing.size));
 
     if (existing.status !== 'available') {
       editorStatusControls.classList.remove('hidden');
@@ -1114,12 +1179,14 @@ function openEditorModal(itemId = null) {
     editPrice.value = '';
     editBrand.value = '';
     editCategory.value = PRESET_CATEGORIES[0];
+    editSize.value = '';
     editPriority.value = 'normal';
     editUrl.value = '';
     editNote.value = '';
     editorPhotos = [];
     deleteItemBtn.classList.add('hidden');
     editorStatusControls.classList.add('hidden');
+    syncSizeFieldVisibility(false);
   }
 
   renderEditorPhotos();
@@ -1141,6 +1208,7 @@ editorForm.addEventListener('submit', async (e) => {
     price: Number(editPrice.value) || 0,
     brand: editBrand.value.trim(),
     category: editCategory.value.trim() || 'Другое',
+    size: editSizeWrap.classList.contains('hidden') ? '' : editSize.value.trim(),
     priority: editPriority.value,
     url: editUrl.value.trim(),
     note: editNote.value.trim(),

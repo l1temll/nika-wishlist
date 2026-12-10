@@ -1,4 +1,4 @@
-import { DEFAULT_WISHLIST_STATE } from './default-data.js?v=9';
+import { DEFAULT_WISHLIST_STATE } from './default-data.js?v=11';
 
 const LOCAL_STATE_KEY = 'nika_wishlist_state_v1';
 const ADMIN_SECRET_KEY = 'nika_wishlist_admin_secret_v1';
@@ -162,6 +162,7 @@ export class WishlistStore {
             price: Number(item.price) || 0,
             brand: item.brand || '',
             category: item.category || 'Другое',
+            size: item.size || '',
             priority: item.priority || 'normal',
             url: item.url || '',
             note: item.note || '',

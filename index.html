@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 <body>
   <!-- Subtle analog paper grain & delicate frost motes -->
@@ -52,6 +52,16 @@
           <div class="filter-row">
             <span class="filter-label">Категория</span>
             <div class="filter-chips" id="categoryChips" role="group" aria-label="Фильтр по типу товара"></div>
+          </div>
+
+          <div class="filter-row">
+            <span class="filter-label">Площадка</span>
+            <div class="filter-chips" id="marketplaceChips" role="group" aria-label="Фильтр по магазину">
+              <button type="button" class="chip is-active" data-marketplace="all">Все</button>
+              <button type="button" class="chip" data-marketplace="wb">WB</button>
+              <button type="button" class="chip" data-marketplace="ozon">Ozon</button>
+              <button type="button" class="chip" data-marketplace="other">Другие</button>
+            </div>
           </div>
 
           <div class="filter-row">
@@ -198,6 +208,7 @@
             <span class="detail-price" id="detailPrice"></span>
             <span class="detail-brand" id="detailBrand"></span>
           </div>
+          <div class="detail-size hidden" id="detailSize"></div>
           <p class="detail-note" id="detailNote"></p>
           <a id="detailLink" class="detail-ext-link hidden" href="#" target="_blank" rel="noopener noreferrer">
             Открыть в магазине ↗
@@ -294,6 +305,27 @@
               <option value="high">Очень хочется</option>
               <option value="dream">Главная мечта</option>
             </select>
+          </label>
+
+          <label class="field field-span-2 hidden" id="editSizeWrap">
+            <span>Размер (одежда / обувь)</span>
+            <input type="text" id="editSize" list="sizeSuggestions" maxlength="30" placeholder="Например: S, 42–44 или 38" />
+            <datalist id="sizeSuggestions">
+              <option value="XS"></option>
+              <option value="S"></option>
+              <option value="M"></option>
+              <option value="L"></option>
+              <option value="XL"></option>
+              <option value="36"></option>
+              <option value="37"></option>
+              <option value="38"></option>
+              <option value="39"></option>
+              <option value="40"></option>
+              <option value="42"></option>
+              <option value="44"></option>
+              <option value="46"></option>
+              <option value="One Size"></option>
+            </datalist>
           </label>
 
           <label class="field field-span-2">
@@ -428,7 +460,7 @@
 
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/config.js?v=10"></script>
-  <script type="module" src="js/app.js?v=10"></script>
+  <script src="js/config.js?v=11"></script>
+  <script type="module" src="js/app.js?v=11"></script>
 </body>
 </html>
